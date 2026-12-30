@@ -18,6 +18,8 @@ def format_review_markdown(response: AIReviewResponse, commit_id: str) -> str:
             md += f"**{i}. [{issue.type.upper()}] File: `{issue.file}{line_ref}`**\n"
             md += f"- **Description:** {issue.description}\n"
             md += f"- **Suggestion:** {issue.suggestion}\n\n"
+    elif response.review_failed:
+        md += "### ⚠️ Issues Detected\nReview could not be completed due to an AI or parsing error.\n\n"
     else:
         md += "### ⚠️ Issues Detected\nNo major issues found! 🎉\n\n"
         
@@ -48,6 +50,8 @@ def print_review_results(response: AIReviewResponse, commit_id: str):
             print(f"     Description: {issue.description}")
             print(f"     Suggestion:  {issue.suggestion}")
             print("-" * 50)
+    elif response.review_failed:
+        print("\n[ISSUES DETECTED] Review could not be completed due to an AI or parsing error.")
     else:
         print("\n[ISSUES DETECTED] No major issues found! 🎉")
         

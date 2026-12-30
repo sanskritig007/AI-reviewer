@@ -37,3 +37,4 @@ class AIReviewResponse(BaseModel):
     summary: str = Field(description="A high-level summary of the code changes and overall quality.")
     issues: List[AIReviewIssue] = Field(default_factory=list, description="List of detected issues.")
     fixes: List[str] = Field(default_factory=list, description="General recommendations and fixes to apply.")
+    review_failed: bool = Field(default=False, exclude=True, description="Internal flag indicating the AI review failed and fell back.")

@@ -76,7 +76,14 @@ async def process_review_task(payload: WebhookPayload, commit_id: str, base_sha:
             review_result = await review_diffs(file_diffs) #AI code ko read karta hai aur galtiyan/suggestions nikalta hai.
             
             # Set appropriate commit status
-            if len(review_result.issues) > 0:
+            if review_result.review_failed:
+                await github_client.set_commit_status(
+                    full_name=payload.repository.full_name,
+                    commit_sha=commit_id,
+                    state="error",
+                    description="AI review failed due to an error. Please review manually."
+                )
+            elif len(review_result.issues) > 0:
                 await github_client.set_commit_status(
                     full_name=payload.repository.full_name, 
                     commit_sha=commit_id, 

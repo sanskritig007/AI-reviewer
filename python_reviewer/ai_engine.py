@@ -127,7 +127,8 @@ def get_fallback_response() -> AIReviewResponse:
     return AIReviewResponse(
         summary="Automated review failed due to AI or parsing errors. Please review manually.",
         issues=[],
-        fixes=["Unable to process AI response. System fallback activated."]
+        fixes=["Unable to process AI response. System fallback activated."],
+        review_failed=True
     )
 
 async def review_diffs(file_diffs: Dict[str, str]) -> AIReviewResponse:
@@ -139,6 +140,7 @@ async def review_diffs(file_diffs: Dict[str, str]) -> AIReviewResponse:
     merged_summary = []
     merged_issues = []
     merged_fixes = []
+    any_failed = False
     
     # Process files individually or merged as chunk (simplifying to merge chunk for token efficiency here,
     # but we will cap the total string length)
@@ -157,6 +159,8 @@ async def review_diffs(file_diffs: Dict[str, str]) -> AIReviewResponse:
                 merged_summary.append(resp.summary)
                 merged_issues.extend(resp.issues)
                 merged_fixes.extend(resp.fixes)
+                if resp.review_failed:
+                    any_failed = True
             current_chunk_str = ""
             
         current_chunk_str += f"\nFile: {fname}\n{diff}\n"
@@ -167,11 +171,14 @@ async def review_diffs(file_diffs: Dict[str, str]) -> AIReviewResponse:
             merged_summary.append(resp.summary)
             merged_issues.extend(resp.issues)
             merged_fixes.extend(resp.fixes)
+            if resp.review_failed:
+                any_failed = True
             
     final_summary = " | ".join(merged_summary) if merged_summary else "No meaningful changes reviewed."
     
     return AIReviewResponse(
         summary=final_summary,
         issues=merged_issues,
-        fixes=list(set(merged_fixes)) # deduplicate fixes
+        fixes=list(set(merged_fixes)), # deduplicate fixes
+        review_failed=any_failed
     )
